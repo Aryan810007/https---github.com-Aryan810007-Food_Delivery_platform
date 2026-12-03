@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Good food, clear prices{% endblock %}
+{% block content %}
+<section class="hero">
+  
+  <div class="hero-inner">
+    <div class="hero-copy">
+
+<section class="food-hero">
+  <div class="food-hero-content">
+    <span class="food-tag">FRESH • FAST • DELICIOUS</span>
+
+    <h1>
+      Good food.<br />
+      <span>Great mood.</span>
+    </h1>
+
+    <p>
+      Discover your favourites and get delicious food
+      delivered straight to your door.
+    </p>
+
+    <a href="#restaurants" class="food-hero-btn">
+      Explore Restaurants →
+    </a>
+  </div>
+
+  <div id="food-3d" aria-label="Animated 3D food display"></div>
+</section>
+
+<!-- Keep your existing restaurant section below this point. -->
+
+<script
+  type="module"
+  src="{{ url_for('static', filename='js/3d-home.js') }}">
+</script>
+
+      <span class="eyebrow"><span class="dot"></span> FOOD DELIVERY, MADE CLEARER</span>
+      <h1>Good food.<br><span>Clear prices.</span><br>Better choices.</h1>
+      <p>Know what you pay, see what to expect, and explore food delivery with more confidence.</p>
+      <form class="hero-search" action="{{ url_for('restaurants') }}" method="get">
+        <span class="search-icon">⌕</span><input name="q" placeholder="Search restaurants or cuisines..." aria-label="Search restaurants">
+        <button class="btn" type="submit">Explore</button>
+      </form>
+      <div class="hero-points"><span>✓ Itemised checkout</span><span>✓ Order history</span><span>✓ Honest analytics</span></div>
+    </div>
+    <div class="hero-art">
+      <div class="hero-blob"></div>
+      <img class="hero-food" src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1000&q=85" alt="Colourful freshly prepared meal">
+      <div class="float-card float-top"><span class="float-icon">₹</span><span><b>Every fee explained</b><small>No mystery totals</small></span></div>
+      <div class="float-card float-bottom"><span class="float-icon green">✓</span><span><b>Data-backed insights</b><small>Clear delivery metrics</small></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="trust-strip">
+  <div><span class="trust-icon">₹</span><span><b>Know the total</b><small>Before you place an order</small></span></div>
+  <div><span class="trust-icon">◷</span><span><b>Understand delivery</b><small>Estimated vs actual time</small></span></div>
+  <div><span class="trust-icon">▥</span><span><b>Useful insights</b><small>Real records, clear metrics</small></span></div>
+</section>
+
+<section class="section container">
+  <div class="section-heading"><div><span class="eyebrow">PICK YOUR CRAVING</span><h2>Restaurants to explore</h2><p>Browse the demo menu and see prices up front.</p></div><a class="text-link" href="{{ url_for('restaurants') }}">View all restaurants →</a></div>
+  <div class="restaurant-grid">
+    {% for restaurant in restaurants %}
+      <a class="restaurant-card" href="{{ url_for('restaurant_detail', restaurant_id=restaurant.id) }}">
+        <div class="restaurant-image">
+          <img src="{{ restaurant.image_url or 'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=80' }}" alt="{{ restaurant.name }}" loading="lazy">
+          <span class="rating-pill">★ {{ "%.1f"|format(restaurant.rating) }}</span>
+        </div>
+        <div class="restaurant-info"><div class="card-title-row"><h3>{{ restaurant.name }}</h3><span class="time-pill">◷ {{ restaurant.delivery_minutes }} min</span></div><p>{{ restaurant.cuisine }}</p><span class="card-arrow">Explore menu ↗</span></div>
+      </a>
+    {% else %}<p>No restaurants yet. Run <code>python seed.py</code> to load demo data.</p>{% endfor %}
+  </div>
+</section>
+
+<section class="feature-band">
+  <div class="container feature-inner"><div><span class="eyebrow">WHY Eat&Repeate?</span><h2>Know more than just the menu.</h2><p>We show the components of your bill and keep order status visible, while the admin dashboard summarizes performance from recorded orders.</p></div><a class="btn btn-light" href="{{ url_for('restaurants') }}">Find your next meal <span>→</span></a></div>
+</section>
+{% endblock %}

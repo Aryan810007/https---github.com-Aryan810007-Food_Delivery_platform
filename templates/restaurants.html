@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Explore restaurants{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="container"><span class="eyebrow">THE MENU IS YOURS</span><h1>Find something delicious.</h1><p>Compare ratings, cuisine and estimated delivery time.</p>
+<form class="hero-search compact-search" method="get"><span class="search-icon">⌕</span><input name="q" value="{{ search }}" placeholder="Search by restaurant or cuisine..." aria-label="Search restaurants"><button class="btn" type="submit">Search</button></form></div></section>
+<section class="section container">
+  <div class="section-heading"><div><h2>{% if search %}Results for “{{ search }}”{% else %}All restaurants{% endif %}</h2><p>{{ restaurants|length }} restaurant(s) found</p></div></div>
+  <div class="restaurant-grid">
+    {% for restaurant in restaurants %}
+      <a class="restaurant-card" href="{{ url_for('restaurant_detail', restaurant_id=restaurant.id) }}">
+        <div class="restaurant-image"><img src="{{ restaurant.image_url or 'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=80' }}" alt="{{ restaurant.name }}" loading="lazy"><span class="rating-pill">★ {{ "%.1f"|format(restaurant.rating) }}</span></div>
+        <div class="restaurant-info"><div class="card-title-row"><h3>{{ restaurant.name }}</h3><span class="time-pill">◷ {{ restaurant.delivery_minutes }} min</span></div><p>{{ restaurant.cuisine }}</p><p class="restaurant-description">{{ restaurant.description }}</p><span class="card-arrow">View menu ↗</span></div>
+      </a>
+    {% else %}<div class="empty-state"><h3>No restaurants found</h3><p>Try another search term.</p><a class="btn" href="{{ url_for('restaurants') }}">Show all</a></div>{% endfor %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Order #{{ order.id }}{% endblock %}
+{% block content %}
+<section class="section container narrow-container">
+  <a class="back-link dark-back" href="{{ url_for('orders') }}">← Back to orders</a>
+  <div class="page-title"><span class="eyebrow">ORDER CONFIRMATION</span><h1>Order #{{ order.id }}</h1><p>Placed {{ order.placed_at.strftime('%d %b %Y at %I:%M %p') }}</p></div>
+  <div class="order-status-banner"><div><span class="muted">Current status</span><h2>{{ order.status }}</h2><p>{{ order.restaurant.name }} · Estimated {{ order.estimated_minutes }} minutes</p></div><span class="status status-{{ order.status|lower|replace(' ', '-') }}">{{ order.status }}</span></div>
+  {% if order.status == 'Delivered' and order.delivered_at %}
+  <div class="notice notice-success">Delivered in {{ ((order.delivered_at - order.placed_at).total_seconds() / 60)|round|int }} minutes. Estimate was {{ order.estimated_minutes }} minutes.</div>
+  {% endif %}
+  <div class="panel order-panel"><h2>Delivery address</h2><p>{{ order.delivery_address }}</p><div class="bill-divider"></div><h2>Items</h2>
+    {% for item in order.items %}<div class="bill-line"><span>{{ item.food_name }} × {{ item.quantity }}<small class="line-sub">{{ item.unit_price|inr }} each</small></span><strong>{{ (item.unit_price * item.quantity)|inr }}</strong></div>{% endfor %}
+    <div class="bill-divider"></div>
+    <div class="bill-line"><span>Item subtotal</span><span>{{ order.subtotal|inr }}</span></div><div class="bill-line"><span>Tax</span><span>{{ order.tax|inr }}</span></div><div class="bill-line"><span>Platform fee</span><span>{{ order.platform_fee|inr }}</span></div><div class="bill-line"><span>Delivery fee</span><span>{{ order.delivery_fee|inr }}</span></div><div class="bill-line bill-total"><span>Total</span><strong>{{ order.total|inr }}</strong></div>
+  </div>
+  <div class="panel timeline-panel"><h2>Order timeline</h2>
+    {% for event in order.events %}<div class="timeline-event"><span class="timeline-dot"></span><div><strong>{{ event.status }}</strong><p>{{ event.note }}</p><small>{{ event.created_at.strftime('%d %b %Y, %I:%M %p') }}</small></div></div>{% endfor %}
+  </div>
+  {% if current_user.role == 'admin' %}
+  <div class="panel"><h2>Update order status</h2><form method="post" action="{{ url_for('update_order_status', order_id=order.id) }}" class="status-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><select name="status" required><option value="">Choose next status</option>{% for status in order_statuses %}<option value="{{ status }}">{{ status }}</option>{% endfor %}</select><input name="note" maxlength="250" placeholder="Optional note"><button class="btn" type="submit">Update</button></form></div>
+  {% endif %}
+</section>
+{% endblock %}

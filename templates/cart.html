@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Your cart{% endblock %}
+{% block content %}
+<section class="section container narrow-container">
+  <div class="page-title"><span class="eyebrow">ALMOST THERE</span><h1>Your cart</h1><p>Review your items and see every fee before checkout.</p></div>
+  {% if items %}
+    {% if mixed_restaurants %}<div class="notice notice-error">Your cart contains items from multiple restaurants. A single order can contain items from one restaurant only.</div>{% endif %}
+    <div class="checkout-layout">
+      <div class="panel">
+        <form method="post" action="{{ url_for('update_cart') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          {% for row in items %}
+          <div class="cart-row">
+            <div class="cart-food-icon">🍽</div><div class="cart-food-info"><h3>{{ row.food.name }}</h3><p>{{ row.food.restaurant.name }} · {{ row.food.price|inr }} each</p></div>
+            <label class="qty-label">Qty <input type="number" min="1" max="20" name="qty_{{ row.food.id }}" value="{{ row.quantity }}" required></label>
+            <strong>{{ row.line_total|inr }}</strong>
+          </div>
+          {% endfor %}
+          <div class="cart-actions"><button class="btn btn-outline" type="submit">Update cart</button></div>
+        </form>
+        <form method="post" action="{{ url_for('clear_cart') }}" class="clear-cart-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="text-button" type="submit" data-confirm="Clear all items from your cart?">Clear cart</button></form>
+      </div>
+      <aside class="panel bill-panel"><h2>Price breakdown</h2>
+        <div class="bill-line"><span>Item subtotal</span><span>{{ bill.subtotal|inr }}</span></div>
+        <div class="bill-line"><span>Estimated tax (5%)</span><span>{{ bill.tax|inr }}</span></div>
+        <div class="bill-line"><span>Platform fee</span><span>{{ bill.platform_fee|inr }}</span></div>
+        <div class="bill-line"><span>Delivery fee</span><span>{{ bill.delivery_fee|inr }}</span></div>
+        {% if bill.discount %}<div class="bill-line discount"><span>Discount</span><span>−{{ bill.discount|inr }}</span></div>{% endif %}
+        <div class="bill-line bill-total"><span>Total payable</span><strong>{{ bill.total|inr }}</strong></div>
+        <p class="bill-note">These demo fees are displayed before you order. No payment is collected in this project.</p>
+        {% if mixed_restaurants %}<button class="btn btn-full" disabled>Fix your cart first</button>{% else %}<a class="btn btn-full" href="{{ url_for('checkout') }}">Continue to checkout →</a>{% endif %}
+      </aside>
+    </div>
+  {% else %}
+    <div class="empty-state"><div class="empty-icon">🛍</div><h2>Your cart is waiting</h2><p>Add a few favourites to get started.</p><a class="btn" href="{{ url_for('restaurants') }}">Explore restaurants</a></div>
+  {% endif %}
+</section>
+{% endblock %}

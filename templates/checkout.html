@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Checkout{% endblock %}
+{% block content %}
+<section class="section container narrow-container">
+  <div class="page-title"><span class="eyebrow">FINAL REVIEW</span><h1>Checkout</h1><p>Confirm your delivery details and review the total.</p></div>
+  <div class="checkout-layout">
+    <div class="panel">
+      <h2>Delivery details</h2><p class="muted">Ordering from <strong>{{ restaurant.name }}</strong></p>
+      <form method="post" class="form-stack">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label>Delivery address<textarea name="address" required minlength="8" maxlength="300" rows="3" placeholder="House / flat, street, area, city and PIN code"></textarea></label>
+        <label>Payment method<div class="payment-choice"><span class="payment-symbol">₹</span><span><strong>Demo payment</strong><small>No real payment will be taken.</small></span><span class="payment-badge">Test mode</span></div></label>
+        <button class="btn btn-full" type="submit">Place order · {{ bill.total|inr }}</button>
+      </form>
+    </div>
+    <aside class="panel bill-panel"><h2>Your order</h2>
+      {% for row in items %}<div class="bill-line"><span>{{ row.food.name }} × {{ row.quantity }}</span><span>{{ row.line_total|inr }}</span></div>{% endfor %}
+      <div class="bill-divider"></div>
+      <div class="bill-line"><span>Item subtotal</span><span>{{ bill.subtotal|inr }}</span></div>
+      <div class="bill-line"><span>Tax (5%)</span><span>{{ bill.tax|inr }}</span></div>
+      <div class="bill-line"><span>Platform fee</span><span>{{ bill.platform_fee|inr }}</span></div>
+      <div class="bill-line"><span>Delivery fee</span><span>{{ bill.delivery_fee|inr }}</span></div>
+      <div class="bill-line bill-total"><span>Total payable</span><strong>{{ bill.total|inr }}</strong></div>
+      <p class="bill-note">Estimated delivery: {{ restaurant.delivery_minutes }} minutes. This is an estimate, not a guarantee.</p>
+    </aside>
+  </div>
+</section>
+{% endblock %}

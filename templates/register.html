@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Create account{% endblock %}
+{% block content %}
+<section class="auth-section">
+  <div class="auth-card">
+    <div class="auth-icon">✦</div><span class="eyebrow">JOIN BITETRUST</span><h1>Create your account</h1><p class="muted">Sign up to place orders and view your order history.</p>
+    <form method="post" class="form-stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Full name<input name="name" required minlength="2" maxlength="100" autocomplete="name" placeholder="Your name"></label>
+      <label>Email address<input type="email" name="email" required maxlength="150" autocomplete="email" placeholder="you@example.com"></label>
+      <label>Password<input type="password" name="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters"><small>Use at least 8 characters.</small></label>
+      <button class="btn btn-full" type="submit">Create account</button>
+    </form>
+    <p class="auth-bottom">Already registered? <a href="{{ url_for('login') }}">Log in</a></p>
+  </div>
+</section>
+{% endblock %}

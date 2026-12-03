@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{% if current_user.role == 'admin' %}All orders{% else %}My orders{% endif %}{% endblock %}
+{% block content %}
+<section class="section container">
+  <div class="page-title"><span class="eyebrow">YOUR ORDER HISTORY</span><h1>{% if current_user.role == 'admin' %}All orders{% else %}My orders{% endif %}</h1><p>Review order status, item totals and order details.</p></div>
+  {% if orders %}
+  <div class="table-wrap"><table class="data-table"><thead><tr><th>Order</th>{% if current_user.role == 'admin' %}<th>Customer</th>{% endif %}<th>Restaurant</th><th>Date</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody>
+  {% for order in orders %}
+  <tr><td>#{{ order.id }}</td>{% if current_user.role == 'admin' %}<td>{{ order.user.name }}</td>{% endif %}<td>{{ order.restaurant.name }}</td><td>{{ order.placed_at.strftime('%d %b %Y, %I:%M %p') }}</td><td>{{ order.total|inr }}</td><td><span class="status status-{{ order.status|lower|replace(' ', '-') }}">{{ order.status }}</span></td><td><a class="text-link" href="{{ url_for('order_detail', order_id=order.id) }}">View →</a></td></tr>
+  {% endfor %}
+  </tbody></table></div>
+  {% else %}<div class="empty-state"><div class="empty-icon">🧾</div><h2>No orders yet</h2><p>Your placed orders will appear here.</p><a class="btn" href="{{ url_for('restaurants') }}">Explore restaurants</a></div>{% endif %}
+</section>
+{% endblock %}
